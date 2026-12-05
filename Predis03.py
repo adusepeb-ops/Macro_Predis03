@@ -129,9 +129,9 @@ else:
         c1.metric("Current Time (UTC)", now_utc.strftime('%H:%M:%S'))
         c2.metric("Last Confirmed Bar (Start Time)", main_df.index[-1].strftime('%H:%M:%S'), delta="LOCKED")
 
-        # 8-Layer Plot (added the filthy EXP panel)
-        fig = make_subplots(rows=8, cols=1, shared_xaxes=True, vertical_spacing=0.015, 
-                            row_heights=[0.22, 0.09, 0.11, 0.11, 0.11, 0.11, 0.11, 0.14],
+        # 9-Layer Plot — each EXP ratio gets its own dedicated panel
+        fig = make_subplots(rows=9, cols=1, shared_xaxes=True, vertical_spacing=0.014, 
+                            row_heights=[0.20, 0.08, 0.10, 0.10, 0.10, 0.10, 0.10, 0.11, 0.11],
                             subplot_titles=(
                                 "1. Market Price & EMAs", 
                                 "2. Revelation P/D Intensity", 
@@ -140,7 +140,8 @@ else:
                                 "5. BTC / ETH Z-Score", 
                                 "6. USDT / BTC Dominance Z-Score", 
                                 "7. VIX Volatility Z-Score",
-                                "8. EXP Ratios — e^(Z_USDT−Z_GOLD) & e^(Z_GOLD−Z_BTCETH)"
+                                "8. EXP(Z_USDT − Z_GOLD_BTC)",
+                                "9. EXP(Z_GOLD_BTC − Z_BTC_ETH)"
                             ))
 
         # Price
@@ -158,13 +159,16 @@ else:
         fig.add_trace(go.Scatter(x=main_df.index, y=main_df['Z_USDT'], line=dict(color='#000000', width=2.5), name="Z-USDT (Black)"), row=6, col=1)
         fig.add_trace(go.Scatter(x=main_df.index, y=main_df['Z_VIX'], line=dict(color='#8E44AD', width=2), name="Z-VIX"), row=7, col=1)
 
-        # === NEW EXPONENTIAL PANEL (row 8) ===
+        # === SEPARATE EXP PANELS ===
+        # Row 8 — EXP(Z_USDT − Z_GOLD_BTC) alone
         fig.add_trace(go.Scatter(x=main_df.index, y=main_df['EXP_USDT_GOLD'], 
                                  line=dict(color='#E74C3C', width=2.5), name="EXP(Z_USDT − Z_GOLD)"), row=8, col=1)
-        fig.add_trace(go.Scatter(x=main_df.index, y=main_df['EXP_GOLD_ALTS'], 
-                                 line=dict(color='#27AE60', width=2.5), name="EXP(Z_GOLD − Z_BTCETH)"), row=8, col=1)
-        # Reference line at 1.0 (when the Z difference is zero)
         fig.add_hline(y=1.0, line_dash="dash", line_color="black", row=8, col=1, opacity=0.4)
+
+        # Row 9 — EXP(Z_GOLD_BTC − Z_BTC_ETH) alone
+        fig.add_trace(go.Scatter(x=main_df.index, y=main_df['EXP_GOLD_ALTS'], 
+                                 line=dict(color='#27AE60', width=2.5), name="EXP(Z_GOLD − Z_BTCETH)"), row=9, col=1)
+        fig.add_hline(y=1.0, line_dash="dash", line_color="black", row=9, col=1, opacity=0.4)
 
         # Threshold Lines for the Z panels
         for r in [3, 4, 5, 6, 7]:
@@ -173,7 +177,7 @@ else:
             fig.add_hline(y=-t, line_dash="dash", line_color="black", row=r, col=1, opacity=0.3)
             fig.add_hline(y=0, line_width=1, line_color="black", row=r, col=1, opacity=0.1)
 
-        fig.update_layout(height=1850, template="plotly_white", xaxis_rangeslider_visible=False, showlegend=True, font=dict(color="black"), margin=dict(t=80, b=50, l=10, r=10))
+        fig.update_layout(height=2050, template="plotly_white", xaxis_rangeslider_visible=False, showlegend=True, font=dict(color="black"), margin=dict(t=80, b=50, l=10, r=10))
         st.plotly_chart(fig, use_container_width=True)
 
         # --- DATA TABLE ---
